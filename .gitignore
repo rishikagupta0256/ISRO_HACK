@@ -1,0 +1,12 @@
+venv/
+weights/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.vscode/
+.env
+outputs/
+uploads/
+backend/venv/
+backend/uploads/
+data/raw/

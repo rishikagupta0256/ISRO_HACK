@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>TIR/RGB — Thermal Scan Enhancement</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;500&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<div class="grid-bg" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="mark">
+    <span class="mark-glyph">◆</span>
+    <span class="mark-text">TIR<span class="mark-slash">/</span>RGB</span>
+  </div>
+  <div class="topbar-readout">
+    <span>GROUND STATION</span>
+    <span class="dot" aria-hidden="true"></span>
+    <span id="sim-clock">SIM MODE</span>
+  </div>
+</header>
+
+<main>
+
+  <!-- ============ HERO ============ -->
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow">BAND 10 — THERMAL INFRARED</p>
+      <h1>Sharpen the heat.<br>Reveal the color.</h1>
+      <p class="hero-sub">
+        Upload a low-resolution thermal scan. We enhance its resolution and
+        reconstruct a natural color view, so faint heat signatures become an
+        image you can actually read.
+      </p>
+      <div class="hero-actions">
+        <button class="btn btn-primary" id="cta-upload">Upload a scan</button>
+        <button class="btn btn-ghost" id="cta-how">See how it works</button>
+      </div>
+    </div>
+
+    <div class="hero-panel frame">
+      <span class="corner corner-tl"></span>
+      <span class="corner corner-tr"></span>
+      <span class="corner corner-bl"></span>
+      <span class="corner corner-br"></span>
+      <div class="panel-label">LIVE PREVIEW</div>
+      <div class="hero-scan" id="hero-scan">
+        <div class="scan-placeholder" id="hero-placeholder">
+          <svg width="46" height="46" viewBox="0 0 24 24" fill="none">
+            <path d="M12 3v13M12 16l-4-4M12 16l4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M4 20h16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+          <p>No scan loaded</p>
+        </div>
+        <img id="hero-img" alt="" class="hidden" />
+        <div class="scan-line" id="hero-scanline" aria-hidden="true"></div>
+      </div>
+      <div class="panel-footer">
+        <span class="readout">RES <b id="readout-res">—</b></span>
+        <span class="readout">STATUS <b id="readout-status">IDLE</b></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ HOW IT WORKS ============ -->
+  <section class="chain" id="how-it-works">
+    <p class="eyebrow center">SIGNAL PATH</p>
+    <h2 class="section-title center">From raw sensor read to color image</h2>
+
+    <div class="chain-track">
+      <div class="chain-stage">
+        <p class="stage-tag">PREPROCESS</p>
+        <p class="stage-desc">Normalize pixel values and align the raw scene for processing.</p>
+      </div>
+      <div class="chain-link" aria-hidden="true"></div>
+      <div class="chain-stage">
+        <p class="stage-tag">ENHANCE</p>
+        <p class="stage-desc">Super-resolution recovers fine detail lost to sensor blur.</p>
+      </div>
+      <div class="chain-link" aria-hidden="true"></div>
+      <div class="chain-stage">
+        <p class="stage-tag">COLORIZE</p>
+        <p class="stage-desc">Reconstruct a natural RGB view from thermal signal alone.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ UPLOAD ============ -->
+  <section class="upload-section" id="upload-section">
+    <div class="console-panel frame" id="dropzone">
+      <span class="corner corner-tl"></span>
+      <span class="corner corner-tr"></span>
+      <span class="corner corner-bl"></span>
+      <span class="corner corner-br"></span>
+
+      <p class="panel-label">SCAN INPUT</p>
+
+      <div class="dropzone-body" id="dropzone-body">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none">
+          <path d="M12 16V4M12 4l-4 4M12 4l4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+        <p class="dropzone-title">Drop a .tif scan here, or browse</p>
+        <p class="dropzone-hint">Accepts .tif · .tiff · .png · .jpg</p>
+        <label class="btn btn-secondary file-btn">
+          Choose file
+          <input type="file" id="file-input" accept=".tif,.tiff,.png,.jpg,.jpeg" hidden />
+        </label>
+        <p class="file-name" id="file-name"></p>
+      </div>
+
+      <button class="btn btn-primary btn-block" id="process-btn" disabled>
+        Run enhancement
+      </button>
+    </div>
+  </section>
+
+  <!-- ============ LOADING ============ -->
+  <section class="loading-section hidden" id="loading-section">
+    <div class="loading-track">
+      <div class="loading-bar" id="loading-bar"></div>
+    </div>
+    <p class="loading-text" id="loading-text">PREPROCESSING…</p>
+  </section>
+
+  <!-- ============ RESULTS ============ -->
+  <section class="results-section hidden" id="results-section">
+    <p class="eyebrow center">OUTPUT</p>
+    <h2 class="section-title center">Three views, one scene</h2>
+
+    <div class="results-grid">
+      <div class="result-card frame">
+        <span class="corner corner-tl"></span>
+        <span class="corner corner-tr"></span>
+        <span class="corner corner-bl"></span>
+        <span class="corner corner-br"></span>
+        <p class="panel-label">ORIGINAL</p>
+        <div class="result-img-wrap">
+          <img id="result-original" alt="Original thermal scan" />
+        </div>
+      </div>
+
+      <div class="result-card frame">
+        <span class="corner corner-tl"></span>
+        <span class="corner corner-tr"></span>
+        <span class="corner corner-bl"></span>
+        <span class="corner corner-br"></span>
+        <p class="panel-label">ENHANCED IR</p>
+        <div class="result-img-wrap">
+          <img id="result-enhanced" alt="Enhanced infrared scan" />
+        </div>
+      </div>
+
+      <div class="result-card frame">
+        <span class="corner corner-tl"></span>
+        <span class="corner corner-tr"></span>
+        <span class="corner corner-bl"></span>
+        <span class="corner corner-br"></span>
+        <p class="panel-label">RGB RECONSTRUCTION</p>
+        <div class="result-img-wrap" id="rgb-wrap">
+          <img id="result-rgb" alt="RGB reconstruction" />
+          <img id="result-rgb-mono" alt="" aria-hidden="true" class="mono-overlay" />
+        </div>
+      </div>
+    </div>
+
+    <div class="legend">
+      <span class="legend-label">SIGNAL</span>
+      <span class="legend-tick">COLD</span>
+      <div class="legend-ramp" aria-hidden="true"></div>
+      <span class="legend-tick">HOT</span>
+    </div>
+
+    <p class="error-msg hidden" id="error-msg"></p>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <p>Prototype build for the ISRO Hackathon · Thermal Infrared enhancement pipeline</p>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
